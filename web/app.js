@@ -1739,6 +1739,7 @@ async function renderRoute() {
 
   if (targetRoute === "profil") {
     $("#profile-back-link").hidden = !state.profile;
+    $("#cancel-profile-button").hidden = Boolean(state.profile);
     setUsernameStatus("");
     setError("#display-name-error", "");
     setError("#username-error", "");
@@ -1748,7 +1749,11 @@ async function renderRoute() {
       $("#artist-bio").value = state.profile.bio || "";
       showCurrentProfileAvatar();
     } else {
+      $("#display-name").value = "";
+      $("#username").value = "";
       $("#artist-bio").value = "";
+      clearAvatarSelection();
+      showCurrentProfileAvatar();
     }
     updateBioCounter();
     updateLinkPreview();
@@ -1924,6 +1929,29 @@ $("#logout-button").addEventListener("click", async () => {
   stopLoading();
   if (error) showToast(`Gagal keluar: ${friendlyError(error)}`, "error");
   else showToast("Anda telah keluar", "success");
+});
+
+$("#cancel-profile-button").addEventListener("click", async () => {
+  if (state.profile) return;
+
+  const confirmed = await confirmDialog({
+    title: "Batalkan pembuatan akun?",
+    message: "Profil Anda belum dibuat dan belum ada data yang tersimpan.",
+    confirmText: "Batalkan",
+    cancelText: "Lanjut mengisi",
+    danger: true,
+  });
+  if (!confirmed) return;
+
+  clearAvatarSelection();
+  startLoading();
+  const { error } = await state.client.auth.signOut();
+  stopLoading();
+  if (error) {
+    showToast(`Gagal membatalkan: ${friendlyError(error)}`, "error");
+    return;
+  }
+  showToast("Pembuatan akun dibatalkan", "success");
 });
 
 // --- Menu ---

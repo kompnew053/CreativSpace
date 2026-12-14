@@ -535,6 +535,11 @@ html.has-vt .page.active {
   opacity: 0.6;
 }
 
+.profile-cancel-button {
+  display: block;
+  margin: 0 20px 20px;
+}
+
 /* ---------- Tombol dialog ---------- */
 .btn-solid,
 .btn-ghost {
